@@ -1,0 +1,129 @@
+export interface CompletionOptions {
+  enabled?: boolean;
+  timeout?: number;
+  retries?: number;
+  debug?: boolean;
+}
+
+export class Completion {
+  private options: CompletionOptions;
+  private state: Map<string, any>;
+  private initialized: boolean = false;
+  private handlers: Map<string, Function[]>;
+
+  constructor(options: CompletionOptions = {}) {
+    this.options = {
+      enabled: options.enabled !== false,
+      timeout: options.timeout || 5000,
+      retries: options.retries || 3,
+      debug: options.debug || false
+    };
+    this.state = new Map();
+    this.handlers = new Map();
+  }
+
+  async initialize(): Promise<void> {
+    if (this.initialized) {
+      return;
+    }
+    this.state.set('startTime', Date.now());
+    this.initialized = true;
+  }
+
+  async cleanup(): Promise<void> {
+    this.state.clear();
+    this.handlers.clear();
+    this.initialized = false;
+  }
+
+  isInitialized(): boolean {
+    return this.initialized;
+  }
+
+  getState<T = any>(key: string): T | undefined {
+    return this.state.get(key);
+  }
+
+  setState(key: string, value: any): void {
+    this.state.set(key, value);
+  }
+
+  on(event: string, handler: Function): void {
+    if (!this.handlers.has(event)) {
+      this.handlers.set(event, []);
+    }
+    this.handlers.get(event)!.push(handler);
+  }
+
+  off(event: string, handler: Function): void {
+    const handlers = this.handlers.get(event);
+    if (handlers) {
+      const index = handlers.indexOf(handler);
+      if (index > -1) {
+        handlers.splice(index, 1);
+      }
+    }
+  }
+
+  emit(event: string, ...args: any[]): void {
+    const handlers = this.handlers.get(event);
+    if (handlers) {
+      for (const handler of handlers) {
+        try {
+          handler(...args);
+        } catch (error) {
+          if (this.options.debug) {
+            console.error(`Error in handler for event ${event}:`, error);
+          }
+        }
+      }
+    }
+  }
+
+  enable(): void {
+    this.options.enabled = true;
+  }
+
+  disable(): void {
+    this.options.enabled = false;
+  }
+
+  isEnabled(): boolean {
+    return this.options.enabled;
+  }
+
+  getOptions(): CompletionOptions {
+    return { ...this.options };
+  }
+
+  updateOptions(options: Partial<CompletionOptions>): void {
+    this.options = { ...this.options, ...options };
+  }
+
+  reset(): void {
+    this.state.clear();
+    this.handlers.clear();
+  }
+
+  toJSON(): object {
+    return {
+      initialized: this.initialized,
+      enabled: this.options.enabled,
+      state: Array.from(this.state.entries())
+    };
+  }
+}
+
+// Implementation detail 0
+// Implementation detail 1
+// Implementation detail 2
+// Implementation detail 3
+// Implementation detail 4
+// Implementation detail 5
+// Implementation detail 6
+// Implementation detail 7
+// Implementation detail 8
+// Implementation detail 9
+// Implementation detail 10
+// Implementation detail 11
+// Implementation detail 12

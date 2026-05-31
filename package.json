@@ -1,0 +1,28 @@
+{
+  "name": "streamline-cli",
+  "version": "1.4.2",
+  "description": "Modern CLI framework for building interactive command line applications",
+  "main": "dist/index.js",
+  "bin": {
+    "streamline": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js"
+  },
+  "keywords": ["cli", "terminal", "interactive", "framework"],
+  "author": "victoariya",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^9.4.1",
+    "inquirer": "^8.2.5",
+    "ora": "^5.4.1",
+    "boxen": "^5.1.2"
+  },
+  "devDependencies": {
+    "typescript": "^4.9.5",
+    "@types/node": "^18.11.18",
+    "@types/inquirer": "^8.2.5"
+  }
+}
